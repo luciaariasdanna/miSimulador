@@ -1,9 +1,67 @@
-const turnosDelDia = ["sofia", "valentina", "camila", "martina", "lucia"];
+// ==================== CLASE TURNO ====================
+// Molde para crear cada turno del salón de uñas.
+class Turno {
+    // Propiedad de la clase: cuenta los turnos creados
+    static ultimoId = 0;
+
+    constructor(clienta, servicio, precio, duracion) {
+        Turno.ultimoId++; // cada turno nuevo suma 1 al contador
+        this.id = Turno.ultimoId;
+        this.clienta = clienta;
+        this.servicio = servicio;
+        this.precio = precio;
+        this.duracion = duracion; // en minutos
+        this.atendida = false; // todo turno empieza sin atender
+    }
+
+    // Marca el turno como atendido
+    atender() {
+        this.atendida = true;
+    }
+
+    // Descuenta un porcentaje del precio del turno
+    aplicarDescuento(porcentaje) {
+        this.precio = this.precio - (this.precio * porcentaje / 100);
+    }
+
+    // Devuelve un texto con los datos del turno
+    describir() {
+        const estado = this.atendida ? "atendida" : "en espera";
+        return `#${this.id} ${this.clienta} - ${this.servicio} (${this.duracion} min) - $${this.precio} (${estado})`;
+    }
+}
+
+// ==================== DATOS INICIALES ====================
+// Servicios que ofrece el salon
+const servicios = [
+    { nombre: "Esmaltado semipermanente", precio: 15000, duracion: 60 },
+    { nombre: "Kapping", precio: 18000, duracion: 90 },
+    { nombre: "SoftGel", precio: 22000, duracion: 120 }
+];
+
+// Instancias de la clase Turno creadas con new
+const turno1 = new Turno("sofia", servicios[0].nombre, servicios[0].precio, servicios[0].duracion);
+const turno2 = new Turno("valentina", servicios[1].nombre, servicios[1].precio, servicios[1].duracion);
+const turno3 = new Turno("camila", servicios[2].nombre, servicios[2].precio, servicios[2].duracion);
+const turno4 = new Turno("martina", servicios[0].nombre, servicios[0].precio, servicios[0].duracion);
+const turno5 = new Turno("lucia", servicios[1].nombre, servicios[1].precio, servicios[1].duracion);
+
+// Prueba del metodo: camila es clienta frecuente y tiene 10% de descuento
+turno3.aplicarDescuento(10);
+console.log(`🎁 Descuento aplicado: ${turno3.describir()}`);
+
+// Array con la fila de turnos
+const turnosDelDia = [turno1, turno2, turno3, turno4, turno5];
+
+// Array con los turnos que ya fueron atendidos
+const turnosAtendidos = [];
 
 let continuar = true;
 
 console.log("💅 ¡Bienvenida al sistema de turnos del salón de uñas!");
 
+// ==================== FUNCIONES DE ENTRADA ====================
+// Pide un texto y no deja avanzar si esta vacio
 function pedirTexto(mensaje) {
     let texto = prompt(mensaje);
     while (texto === null || texto === "") {
@@ -13,22 +71,45 @@ function pedirTexto(mensaje) {
     return texto.toLowerCase();
 }
 
-function pedirNumeroDeTurno(mensaje, cantidad) {
+// Pide un numero y valida que este entre un min y un max
+function pedirNumeroEntre(mensaje, minimo, maximo) {
     let numero = parseInt(prompt(mensaje));
-    while (isNaN(numero) || numero < 1 || numero > cantidad) {
-        alert(`⚠️ Debes ingresar un número entre 1 y ${cantidad}.`);
+    while (isNaN(numero) || numero < minimo || numero > maximo) {
+        alert(`⚠️ Debes ingresar un número entre ${minimo} y ${maximo}.`);
         numero = parseInt(prompt(mensaje));
     }
     return numero;
 }
 
+// Muestra los servicios y devuelve el elegido
+function elegirServicio() {
+    let mensaje = "Elegí el servicio:\n";
+    let numero = 1;
+    for (const servicio of servicios) {
+        mensaje = mensaje + `${numero}. ${servicio.nombre} - ${servicio.duracion} min ($${servicio.precio})\n`;
+        numero++;
+    }
+    const opcion = pedirNumeroEntre(mensaje, 1, servicios.length);
+    return servicios[opcion - 1];
+}
+
+// Crea un nuevo objeto Turno
+function crearTurno() {
+    const nombre = pedirTexto("Nombre de la clienta:");
+    const servicio = elegirServicio();
+    const nuevoTurno = new Turno(nombre, servicio.nombre, servicio.precio, servicio.duracion);
+    return nuevoTurno;
+}
+
+// ==================== FUNCIONES DEL SIMULADOR ====================
+// Recorre la fila y muestra cada turno
 function mostrarTurnos(lista) {
     console.log("--- Turnos del día ---");
     let mensaje = "💅 Turnos del día:\n";
     let numeroDeTurno = 1;
-    for (const clienta of lista) {
-        console.log(`Turno ${numeroDeTurno}: ${clienta}`);
-        mensaje = mensaje + `Turno ${numeroDeTurno}: ${clienta}\n`;
+    for (const turno of lista) {
+        console.log(`Turno ${numeroDeTurno}: ${turno.describir()}`);
+        mensaje = mensaje + `Turno ${numeroDeTurno}: ${turno.describir()}\n`;
         numeroDeTurno++;
     }
     console.log(`Total: ${lista.length} clientas en espera`);
@@ -36,47 +117,60 @@ function mostrarTurnos(lista) {
     alert(mensaje);
 }
 
+// Agrega un turno al final de la fila
 function agregarClienta(lista) {
-    const nombre = pedirTexto("Nombre de la nueva clienta:");
-    lista.push(nombre); // entra al final de la lista
-    console.log(`✅ ${nombre} fue agregada al final de la lista.`);
-    alert(`${nombre} tiene el turno N° ${lista.length}.`);
+    const turno = crearTurno();
+    lista.push(turno);
+    console.log(`✅ Agregada al final: ${turno.describir()}`);
+    alert(`${turno.clienta} tiene el turno N° ${lista.length}.`);
 }
 
+// Agrega un turno al principio de la fila (prioridad)
 function agregarClientaConPrioridad(lista) {
-    const nombre = pedirTexto("Nombre de la clienta con prioridad:");
-    lista.unshift(nombre); // entra al principio: es prioridad
-    console.log(`⭐ ${nombre} fue agregada con prioridad al principio de la lista.`);
-    alert(`${nombre} será la próxima en ser atendida.`);
+    const turno = crearTurno();
+    lista.unshift(turno);
+    console.log(`⭐ Agregada con prioridad: ${turno.describir()}`);
+    alert(`${turno.clienta} será la próxima en ser atendida.`);
 }
 
+// Saca a la primera de la fila y la marca como atendida
 function atenderClienta(lista) {
     if (lista.length === 0) {
         console.log("❌ No hay clientas en espera.");
         alert("No hay clientas en espera.");
         return;
     }
-    const atendida = lista.shift(); 
-    console.log(`Se ha eliminado el elemento: ${atendida}`);
-    alert(`💅 ${atendida} pasa a ser atendida.`);
+    const turno = lista.shift();
+    turno.atender();
+    turnosAtendidos.push(turno);
+    console.log(`💅 Atendida: ${turno.describir()}`);
+    alert(`💅 ${turno.clienta} pasa a ser atendida.\nServicio: ${turno.servicio}\nA cobrar: $${turno.precio}`);
 }
 
+// Elimina el ultimo turno de la fila
 function cancelarUltimoTurno(lista) {
     if (lista.length === 0) {
         console.log("❌ No hay turnos para cancelar.");
         alert("No hay turnos para cancelar.");
         return;
     }
-    const cancelada = lista.pop(); 
-    console.log(`Se ha eliminado el elemento: ${cancelada}`);
-    alert(`Se canceló el turno de ${cancelada}.`);
+    const cancelado = lista.pop();
+    console.log(`Se canceló el turno: ${cancelado.describir()}`);
+    alert(`Se canceló el turno de ${cancelado.clienta}.`);
 }
 
+// Busca una clienta por nombre recorriendo la fila
 function buscarClienta(lista) {
     const buscada = pedirTexto("¿Qué clienta querés buscar?");
-    if (lista.includes(buscada)) {
-        const posicion = lista.indexOf(buscada);
-        console.log(`✅ "${buscada}" está en la lista, en la posición ${posicion} (turno N° ${posicion + 1}).`);
+    let posicion = -1;
+    for (let i = 0; i < lista.length; i++) {
+        if (lista[i].clienta === buscada) {
+            posicion = i;
+            break;
+        }
+    }
+    if (posicion !== -1) {
+        console.log(`✅ Encontrada en el turno N° ${posicion + 1}: ${lista[posicion].describir()}`);
         alert(`${buscada} tiene el turno N° ${posicion + 1}.`);
     } else {
         console.log(`❌ "${buscada}" no tiene turno.`);
@@ -84,6 +178,7 @@ function buscarClienta(lista) {
     }
 }
 
+// Reemplaza un turno de la fila por uno nuevo
 function cambiarTurno(lista) {
     if (lista.length === 0) {
         console.log("❌ No hay turnos para cambiar.");
@@ -91,14 +186,43 @@ function cambiarTurno(lista) {
         return;
     }
     mostrarTurnos(lista);
-    const numeroDeTurno = pedirNumeroDeTurno(`¿Qué número de turno querés cambiar? (1 a ${lista.length})`, lista.length);
-    const indice = numeroDeTurno - 1;
-    const nuevaClienta = pedirTexto("Nombre de la clienta que toma ese turno:");
-    const reemplazada = lista.splice(indice, 1, nuevaClienta);
-    console.log(`🔄 El turno N° ${numeroDeTurno} pasó de ${reemplazada[0]} a ${nuevaClienta}.`);
-    alert(`Ahora el turno N° ${numeroDeTurno} es de ${nuevaClienta}.`);
+    const numeroDeTurno = pedirNumeroEntre(`¿Qué número de turno querés cambiar? (1 a ${lista.length})`, 1, lista.length);
+    const nuevoTurno = crearTurno();
+    const reemplazado = lista.splice(numeroDeTurno - 1, 1, nuevoTurno);
+    console.log(`🔄 El turno N° ${numeroDeTurno} pasó de ${reemplazado[0].clienta} a ${nuevoTurno.clienta}.`);
+    alert(`Ahora el turno N° ${numeroDeTurno} es de ${nuevoTurno.clienta}.`);
 }
 
+// Aplica un descuento al turno elegido usando el metodo de la clase
+function descontarTurno(lista) {
+    if (lista.length === 0) {
+        console.log("❌ No hay turnos para descontar.");
+        alert("No hay turnos para descontar.");
+        return;
+    }
+    mostrarTurnos(lista);
+    const numeroDeTurno = pedirNumeroEntre(`¿A qué turno le aplicás descuento? (1 a ${lista.length})`, 1, lista.length);
+    const porcentaje = pedirNumeroEntre("¿Qué porcentaje de descuento? (1 a 50)", 1, 50);
+    const turno = lista[numeroDeTurno - 1];
+    turno.aplicarDescuento(porcentaje);
+    console.log(`🎁 ${porcentaje}% de descuento: ${turno.describir()}`);
+    alert(`${turno.clienta} ahora paga $${turno.precio}.`);
+}
+
+// Muestra el resumen final con lo recaudado
+function mostrarResumen() {
+    console.log("--- Resumen del día ---");
+    let totalRecaudado = 0;
+    for (const turno of turnosAtendidos) {
+        console.log(turno.describir());
+        totalRecaudado = totalRecaudado + turno.precio;
+    }
+    console.log(`Clientas atendidas: ${turnosAtendidos.length}`);
+    console.log(`Total recaudado: $${totalRecaudado}`);
+    alert(`Clientas atendidas: ${turnosAtendidos.length}\nTotal recaudado: $${totalRecaudado}`);
+}
+
+// ==================== MENÚ PRINCIPAL ====================
 mostrarTurnos(turnosDelDia);
 
 do {
@@ -111,6 +235,7 @@ do {
         "5. Cancelar el último turno\n" +
         "6. Buscar una clienta\n" +
         "7. Cambiar un turno\n" +
+        "8. Aplicar descuento a un turno\n" +
         "0. Salir"
     );
 
@@ -136,17 +261,22 @@ do {
         case "7":
             cambiarTurno(turnosDelDia);
             break;
+        case "8":
+            descontarTurno(turnosDelDia);
+            break;
         case "0":
         case null:
             continuar = false;
             break;
         default:
             console.log("❌ Opción no válida.");
-            alert("❌ Opción no válida. Elige un número del 0 al 7.");
+            alert("❌ Opción no válida. Elige un número del 0 al 8.");
             break;
     }
 } while (continuar);
 
+// ==================== CIERRE ====================
 mostrarTurnos(turnosDelDia);
+mostrarResumen();
 console.log("👋 Simulador finalizado.");
 alert("Gracias por usar el sistema de turnos. ¡Hasta luego!");
