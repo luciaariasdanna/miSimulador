@@ -281,7 +281,7 @@ function mostrarResumen() {
     alert(`Clientas atendidas: ${turnosAtendidos.length}\nTotal recaudado: $${totalRecaudado}`);
 }
 
-// ==================== MENÚ PRINCIPAL ====================
+// ==================== MENU PRINCIPAL ====================
 mostrarTurnos(turnosDelDia);
 
 do {
