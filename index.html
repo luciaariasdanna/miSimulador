@@ -3,11 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PreEntrega 6 - JavaScript</title>
+    <title>PreEntrega 7 - JavaScript</title>
+    <link rel="stylesheet" href="./css/style.css">
     <script defer src="./js/main.js"></script>
 </head>
 <body>
-    <h1>Turnos del salón de uñas</h1>
-    <p>Apretar (F12) para abrir la consola</p>
+    <header class="encabezado">
+        <h1>Turnos del salón de uñas</h1>
+        <p>Simulador de turnos del día</p>
+    </header>
+
+    <main class="contenedor">
+        <!-- Columna izquierda: formulario y resumen -->
+        <section class="panel">
+            <h2>Nuevo turno</h2>
+            <div class="campo">
+                <label for="input-nombre">Nombre de la clienta</label>
+                <input type="text" id="input-nombre" placeholder="Ej: Sofía">
+            </div>
+            <div class="campo">
+                <label for="select-servicio">Servicio</label>
+                <select id="select-servicio"></select>
+            </div>
+            <div class="campo campo-check">
+                <input type="checkbox" id="check-prioridad">
+                <label for="check-prioridad">Con prioridad (pasa primera en la fila)</label>
+            </div>
+            <button type="button" id="btn-agregar" class="btn btn-principal">+ Agregar turno</button>
+
+            <div id="mensaje" class="mensaje">Completá los datos para agregar un turno.</div>
+
+            <h2>Resumen del día</h2>
+            <div id="resumen" class="resumen"></div>
+        </section>
+
+        <!-- Columna derecha: lista de turnos -->
+        <section class="panel">
+            <h2>Turnos en espera</h2>
+            <input type="text" id="input-buscar" class="buscador" placeholder="Buscar clienta por nombre...">
+            <div id="contenedor-turnos" class="lista-turnos"></div>
+
+            <h2>Clientas atendidas</h2>
+            <div id="contenedor-atendidas" class="lista-turnos"></div>
+        </section>
+    </main>
 </body>
 </html>
