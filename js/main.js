@@ -32,7 +32,24 @@ const turno4 = new Turno("Lucia", servicios[0].text, servicios[0].precio, servic
 const turno5 = new Turno("Sofia", servicios[1].text, servicios[1].precio, servicios[1].duracion);    
 
 //array de turnos
-let turnos = [turno1, turno2, turno3, turno4, turno5];
+let turnos = JSON.parse(localStorage.getItem("turnos")) ?? [turno1, turno2, turno3, turno4, turno5];
+
+//realizo un mapeo del array de turnos para que cada turno sea una instancia de la clase Turno
+turnos = turnos.map(turno => {
+    let nuevoTurno = new Turno(turno.nombre, turno.servicio, turno.precio, turno.duracion);
+    nuevoTurno.id = turno.id;
+    nuevoTurno.atendida = turno.atendida;
+    return nuevoTurno;
+});
+
+//actualizo el id estatico de la clase Turno para que no se repitan los ids
+
+Turno.id = Math.max(...turnos.map(turno => turno.id), 0);  
+
+//funcion para guardar turnos en localStorage
+function guardarTurnos () {
+    localStorage.setItem("turnos", JSON.stringify(turnos));
+}
 
 //Seleccion y creacion de elementos del DOM
 let nombreInput = document.getElementById("nombre");
@@ -48,6 +65,7 @@ let resumenP = document.getElementById("resumen");
 function mostrarTurnos (lista) {
     turnosDiv.innerHTML = "";
     for (const turno of lista) {
+        const { id, nombre, servicio, precio, duracion, atendida } = turno;
         //Creacion de elementos para cada turno
         let turnoDiv = document.createElement("div");
         //botones para eliminar, atender y cambiar el turno
@@ -60,7 +78,9 @@ function mostrarTurnos (lista) {
             let index = turnos.indexOf(turno);
             if (index > -1) {
                 turnos.splice(index, 1);
+                guardarTurnos();
                 mostrarTurnos(turnos);
+               
             }
             mensajesP.innerText = "Turno eliminado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Precio: $" + turno.precio + ".";
         };
@@ -68,7 +88,9 @@ function mostrarTurnos (lista) {
         atenderBtn.onclick = () => {
             turno.atender();
             mensajesP.innerText = "Turno atendido para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ".\n Precio: $" + turno.precio + ".";
+            guardarTurnos();
             mostrarTurnos(turnos);
+            
         };
 
         cambiarBtn.onclick = () => {
@@ -83,6 +105,7 @@ function mostrarTurnos (lista) {
 
             if (index > -1) {
                 turnos.splice(index, 1, nuevoTurno);
+                guardarTurnos();
                 mostrarTurnos(turnos);
             }
 
@@ -91,12 +114,12 @@ function mostrarTurnos (lista) {
         };
         //Contenido del turno
         turnoDiv.innerHTML = `
-            <span class="id">N° Turno: ${turno.id}</span>
-            <h3 class="nombre">Nombre: ${turno.nombre}</h3>
-            <p class="servicio">Servicio: ${turno.servicio}</p>
-            <p class="precio">Precio: $${turno.precio}</p>
-            <p class="duracion">Duración: ${turno.duracion} minutos</p>
-            <p class="atendido">Estado: ${turno.atendida ? "Atendida/o" : "En espera"}</p>
+            <span class="id">N° Turno: ${id}</span>
+            <h3 class="nombre">Nombre: ${nombre}</h3>
+            <p class="servicio">Servicio: ${servicio}</p>
+            <p class="precio">Precio: $${precio}</p>
+            <p class="duracion">Duración: ${duracion} minutos</p>
+            <p class="atendido">Estado: ${atendida ? "Atendida/o" : "En espera"}</p>
         `;
 
         //Texto de los botones
@@ -145,7 +168,7 @@ agregarTurnoBtn.onclick = () => {
         turnos.push(nuevoTurno);
         mensajesP.innerText = "Turno agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".";
     }
-
+    guardarTurnos();
     mostrarTurnos(turnos);
 
     nombreInput.value = "";
@@ -158,9 +181,7 @@ buscadorInput.onkeyup = () => {
     let busqueda = buscadorInput.value.toLowerCase();
     let turnosFiltrados = turnos.filter((turno) => turno.nombre.toLowerCase().includes(busqueda));
     mostrarTurnos(turnosFiltrados);
-    if (turnosFiltrados.length === 0) {
-        mensajesP.innerText = "No se encontraron turnos para: " + buscadorInput.value;
-    } else {
-        mensajesP.innerText = "";
-    }
+    
+    //ternario
+    mensajesP.innerText = turnosFiltrados.length === 0 ? "No se encontraron turnos para: " + buscadorInput.value : "";
 };
