@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PreEntrega 8 - JavaScript</title>
+    <title>PreEntrega 9 - JavaScript</title>
     <script defer src="./js/main.js"></script>
     <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -15,16 +15,21 @@
         <label for="servicio">Servicio:</label>
         <select id="servicio">
             <option value="">Seleccione un servicio</option>
-            <option value="semipermanente">Esmaltado Semipermanente</option>
-            <option value="kapping">Kapping</option>
-            <option value="softgel">SoftGel</option>
         </select>
+        <label for="fecha">Fecha:</label>
+        <input type="date" id="fecha">
+        <label for="hora">Hora:</label>
+        <input type="time" id="hora">
         <input type="checkbox" id="vip">
         <label for="vip">Cliente VIP</label>
-        <button type="button" id="agregar-turno">Agregar Turno</button>
+        <button type="submit" id="agregar-turno">Agregar Turno</button>
     </form>
     <p id="mensajes"></p>
+
+    <p id="carga"></p>
     
+    <p id="aviso"></p>
+
     <input type="text" id="buscador" placeholder="Buscar por nombre...">
 
     <div id="turnos"></div>
