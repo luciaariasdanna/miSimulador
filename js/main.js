@@ -1,9 +1,3 @@
-//Array de servicios
-const serviciosBase = [
-    { value: "semipermanente", text: "Esmaltado Semipermanente", precio: 15000, duracion: 45 },
-    { value: "kapping", text: "Kapping", precio: 20000, duracion: 60 },
-    { value: "softgel", text: "SoftGel", precio: 25000, duracion: 90 }
-];
 let servicios = [];
 
 //Clase Turno
@@ -49,6 +43,7 @@ Turno.id = Math.max(...turnos.map(turno => turno.id), 0);
 //funcion para guardar turnos en localStorage
 function guardarTurnos () {
     localStorage.setItem("turnos", JSON.stringify(turnos));
+    mostrarPendientes();
 }
 
 //Seleccion y creacion de elementos del DOM
@@ -64,6 +59,16 @@ let avisoP = document.getElementById("aviso");
 let vipCheckbox = document.getElementById("vip");
 let buscadorInput = document.getElementById("buscador");
 let resumenP = document.getElementById("resumen");
+let listaServiciosDiv = document.getElementById("lista-servicios");
+
+//notificacion con toastify
+function notificar(texto, color) {
+    Toastify({
+        text: texto,
+        duration: 3000,
+        style: {background: color},
+    }).showToast();
+}
 
 //fecha de hoy para el input de fecha
 const hoy = new Date().toLocaleDateString("sv-SE"); // Formato AAAA-MM-DD 
@@ -83,19 +88,30 @@ function mostrarTurnos (lista) {
 
         //Eventos de los botones
         eliminarBtn.onclick = () => {
-            let index = turnos.indexOf(turno);
-            if (index > -1) {
-                turnos.splice(index, 1);
-                guardarTurnos();
-                mostrarTurnosFiltrados();
-               
-            }
-            mensajesP.innerText = "Turno eliminado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Precio: $" + turno.precio + ".";
+            swal.fire({
+                title: "¿Eliminar turno?",
+                text: "Una vez eliminado, no podrás recuperar este turno.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Sí, eliminar",
+                cancelButtonText: "Cancelar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let index = turnos.indexOf(turno);
+                    if (index > -1) {
+                        turnos.splice(index, 1);
+                        guardarTurnos();
+                        mostrarTurnosFiltrados();
+                    }
+                    notificar("Turno eliminado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Precio: $" + turno.precio + ".", "red");
+                }
+            });
+            
         };
 
         atenderBtn.onclick = () => {
             turno.atender();
-            mensajesP.innerText = "Turno atendido para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ".\n Precio: $" + turno.precio + ".";
+            notificar("Turno atendido para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ".\n Precio: $" + turno.precio + ".", "green");
             guardarTurnos();
             mostrarTurnosFiltrados();
             
@@ -103,7 +119,7 @@ function mostrarTurnos (lista) {
 
         cambiarBtn.onclick = () => {
             if (servicioSelect.value === "") {
-                mensajesP.innerText = "Por favor, seleccione un nuevo servicio para cambiar el turno.";
+                notificar("Por favor, seleccione un nuevo servicio para cambiar el turno.", "orange");
                 return;
             }
 
@@ -112,7 +128,7 @@ function mostrarTurnos (lista) {
             guardarTurnos();
             mostrarTurnosFiltrados();
 
-            mensajesP.innerText = "Turno cambiado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Duracion estimada: " + turno.duracion + " minutos. \n Precio: $" + turno.precio + ".";
+            notificar("Turno cambiado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Duracion estimada: " + turno.duracion + " minutos. \n Precio: $" + turno.precio + ".", "green");
             servicioSelect.value = "";
         };
         //Contenido del turno
@@ -163,45 +179,54 @@ function mostrarTurnosFiltrados() {
     return turnosFiltrados;
 }
 
-//simula pedir servicios a un servidor y devuelve una promesa que se resuelve con los servicios base
-function obtenerServicios() {
-    return new Promise((resolve, reject) => {
-        setTimeout(() => {
-            if (serviciosBase.length > 0) {
-                resolve(serviciosBase);
-            } else {
-                reject("No se pudieron obtener los servicios.");
-            }
-        }, 2000);
-    });
-}
-
 async function cargarServicios() {
     cargaP.innerText = "Cargando servicios...";
     try {
-        servicios = await obtenerServicios();
+        const response = await fetch("./data/servicios.json");
+        if (!response.ok) {
+            throw new Error("Error al cargar los servicios");
+        }
+        const data = await response.json();
+        servicios = data;
+        //lleno el select de servicios con los datos del json
         servicios.forEach((servicio) => {
             let option = document.createElement("option");
             option.value = servicio.value;
-            option.innerText = servicio.text;
+            option.text = servicio.text;
             servicioSelect.appendChild(option);
         });
-        mensajesP.innerText = "Servicios cargados correctamente.";
+        mostrarServicios();
+        notificar("Servicios cargados correctamente", "green");
     } catch (error) {
-        mensajesP.innerText = "Error al cargar los servicios: Recargá la página y probá de nuevo.";
+        notificar("Error al cargar los servicios", "red");
     } finally {
         cargaP.innerText = "";
     }
 }
 
+function mostrarServicios() {
+    listaServiciosDiv.innerHTML = "";
+    servicios.forEach(({ text, precio, duracion }) => {
+        let servicioDiv = document.createElement("div");
+        servicioDiv.innerHTML = `
+            <h3>${text}</h3>
+            <p>Precio: $${precio}</p>
+            <p>Duración: ${duracion} minutos</p>
+        `;
+        listaServiciosDiv.appendChild(servicioDiv);
+    });
+}
+
 //llamo a la funcion para cargar los servicios al iniciar la aplicacion
 cargarServicios();
 
-//aviso 5seg despues de entrar
-setTimeout(() => {
+//muestra turnos pendientes
+function mostrarPendientes() {
     let pendientes = turnos.filter((turno) => !turno.atendida).length;
-    avisoP.innerText = "Tenés " + pendientes + " turnos pendientes.";
-}, 5000);
+    avisoP.innerText = pendientes === 0 ? "No hay turnos pendientes." : "Turnos pendientes: " + pendientes;
+}
+//aviso a los 5seg los pendientes
+setTimeout(mostrarPendientes, 5000);
 
 mostrarTurnos(turnos);
 
@@ -214,13 +239,13 @@ formulario.addEventListener("submit", (evento) => {
     let hora = horaInput.value;
 
     if (nombre === "" || servicioValue === "" || fecha === "" || hora === "") {
-        mensajesP.innerText = "Por favor, complete todos los campos.";
+        notificar("Por favor, complete todos los campos.", "orange");
         return;
     }
 
     let ocupado = turnos.some((turno) => turno.fecha === fecha && turno.hora === hora);
     if (ocupado) {
-        mensajesP.innerText = "El horario seleccionado ya está ocupado. Por favor, elija otro horario.";
+        notificar("El horario seleccionado ya está ocupado. Por favor, elija otro horario.", "orange");
         return;
     }
 
@@ -229,13 +254,14 @@ formulario.addEventListener("submit", (evento) => {
     let nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
     if (vipCheckbox.checked) {
         turnos.unshift(nuevoTurno);
-        mensajesP.innerText = "Turno VIP agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".";
+        notificar("Turno VIP agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".", "green");
     } else {
         turnos.push(nuevoTurno);
-        mensajesP.innerText = "Turno agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".";
+        notificar("Turno agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".", "green");
     }
     guardarTurnos();
     buscadorInput.value = "";
+    mensajesP.innerText = "";
     mostrarTurnosFiltrados();
 
     nombreInput.value = "";

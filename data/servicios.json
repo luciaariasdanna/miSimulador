@@ -1,0 +1,20 @@
+[
+    {
+        "value": "semipermanente",
+        "text": "Esmaltado Semipermanente",
+        "precio": 15000,
+        "duracion": 45
+    },
+    {
+        "value": "kapping",
+        "text": "Kapping",
+        "precio": 20000,
+        "duracion": 60
+    },
+    {
+        "value": "softgel",
+        "text": "SoftGel",
+        "precio": 25000,
+        "duracion": 90
+    }
+]

@@ -18,20 +18,20 @@ button {
     cursor: pointer;
 }
 
-#turnos {
+#turnos , #lista-servicios {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 16px;
     margin-top: 16px;
 }
 
-#turnos div {
+#turnos div , #lista-servicios div {
     background: #d2c2b3;
     padding: 16px;
     border-radius: 8px;
 }
 
-#turnos p {
+#turnos p , #lista-servicios p {
     margin: 4px 0;
 }
 
