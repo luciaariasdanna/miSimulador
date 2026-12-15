@@ -7,6 +7,10 @@ body {
     padding: 24px;
 }
 
+.logo {
+    width: 200px;
+}
+
 h1 { color: #8D5B42; }
 
 button {

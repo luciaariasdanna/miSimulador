@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manicura - Salón de uñas</title>
+    <script defer src="../js/turno.js"></script>
+    <script defer src="../js/manicura.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <img class="logo" src="../assets/img/logo.webp" alt="logo del turnero">
+    <h1>Solo Manicura</h1>
+
+    <a href="../index.html">Inicio</a>
+
+    <p id="carga"></p>
+    
+    <p id="aviso"></p>
+
+    <label for="servicio">Servicio nuevo:</label>
+    <select id="servicio">
+        <option value="">Seleccione un servicio</option>
+    </select>
+
+    <input type="text" id="buscador" placeholder="Buscar por nombre...">
+
+    <p id="mensajes"></p>
+
+    <div id="turnos"></div>
+    
+    <p id="resumen"></p>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+</body>
+</html>

@@ -3,13 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PreEntrega 10 - JavaScript</title>
-    <script defer src="./js/main.js"></script>
+    <title>Turnos - Salón de uñas</title>
+    <script defer src="./js/turno.js"></script>
+    <script defer src="./js/clientas.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+    <img class="logo" src="./assets/img/logo.webp" alt="logo del turnero">
     <h1>Turnos del salón de uñas</h1>
+
+    <a href="./pages/manicura.html">Manicura</a>
 
     <h2>Nuestros Servicios</h2>
     <div id="lista-servicios"></div>
@@ -25,22 +29,11 @@
         <input type="date" id="fecha">
         <label for="hora">Hora:</label>
         <input type="time" id="hora">
-        <input type="checkbox" id="vip">
-        <label for="vip">Cliente VIP</label>
         <button type="submit" id="agregar-turno">Agregar Turno</button>
     </form>
-    <p id="mensajes"></p>
 
     <p id="carga"></p>
     
-    <p id="aviso"></p>
-
-    <input type="text" id="buscador" placeholder="Buscar por nombre...">
-
-    <div id="turnos"></div>
-    
-    <p id="resumen"></p>
-
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 </body>
