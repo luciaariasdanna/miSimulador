@@ -77,7 +77,7 @@ fechaInput.min = hoy; // establece la fecha mínima como "hoy", no deja agendar 
 //Muestra los turnos en el DOM
 function mostrarTurnos (lista) {
     turnosDiv.innerHTML = "";
-    for (const turno of lista) {
+    lista.forEach((turno) => {
         const { id, nombre, servicio, precio, duracion, atendida, fecha, hora } = turno;
         //Creacion de elementos para cada turno
         let turnoDiv = document.createElement("div");
@@ -103,7 +103,7 @@ function mostrarTurnos (lista) {
                         guardarTurnos();
                         mostrarTurnosFiltrados();
                     }
-                    notificar("Turno eliminado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Precio: $" + turno.precio + ".", "red");
+                    notificar(`Turno eliminado para: ${turno.nombre}.\n Para servicio de: ${turno.servicio}.\n Precio: $${turno.precio}.`, "red");
                 }
             });
             
@@ -111,7 +111,7 @@ function mostrarTurnos (lista) {
 
         atenderBtn.onclick = () => {
             turno.atender();
-            notificar("Turno atendido para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ".\n Precio: $" + turno.precio + ".", "green");
+            notificar(`Turno atendido para: ${turno.nombre}.\n Para servicio de: ${turno.servicio}.\n Precio: $${turno.precio}.`, "green");
             guardarTurnos();
             mostrarTurnosFiltrados();
             
@@ -120,17 +120,17 @@ function mostrarTurnos (lista) {
         cambiarBtn.onclick = () => {
             if (servicioSelect.value === "") {
                 notificar("Por favor, seleccione un nuevo servicio para cambiar el turno.", "orange");
-                return;
+            } else{
+                let servicioCambiado = servicios.find((servicio) => servicio.value === servicioSelect.value);
+                turno.cambiarServicio(servicioCambiado);
+                guardarTurnos();
+                mostrarTurnosFiltrados();
+
+                notificar(`Turno cambiado para: ${turno.nombre}.\n Para servicio de: ${turno.servicio}.\n Duracion estimada: ${turno.duracion} minutos.\n Precio: $${turno.precio}.`, "green");
+                servicioSelect.value = "";  
             }
-
-            let servicioCambiado = servicios.find((servicio) => servicio.value === servicioSelect.value);
-            turno.cambiarServicio(servicioCambiado);
-            guardarTurnos();
-            mostrarTurnosFiltrados();
-
-            notificar("Turno cambiado para: " + turno.nombre + ".\n Para servicio de: " + turno.servicio + ". \n Duracion estimada: " + turno.duracion + " minutos. \n Precio: $" + turno.precio + ".", "green");
-            servicioSelect.value = "";
         };
+
         //Contenido del turno
         turnoDiv.innerHTML = `
             <span class="id">N° Turno: ${id}</span>
@@ -142,7 +142,7 @@ function mostrarTurnos (lista) {
             <p class="fecha">Fecha: ${fecha ?? "Sin Fecha"} - Hora: ${hora ?? "Sin Hora"}</p>
         `;
 
-        turnoDiv.querySelector(".nombre").innerText = "Nombre: " + nombre;
+        turnoDiv.querySelector(".nombre").innerText = `Nombre: ${nombre}`;
 
         //Texto de los botones
         eliminarBtn.innerText = "Eliminar";
@@ -157,7 +157,7 @@ function mostrarTurnos (lista) {
         turnoDiv.appendChild(eliminarBtn);
         turnoDiv.appendChild(atenderBtn);
         turnoDiv.appendChild(cambiarBtn);
-    }
+    });
     mostrarResumen();
 }
 
@@ -169,7 +169,7 @@ function mostrarResumen() {
     let ingresosEstimados = turnos.reduce((total, turno) => total + turno.precio, 0);
     let ingresosAtendidos = turnos.filter((turno) => turno.atendida && turno.fecha === hoy).reduce((total, turno) => total + turno.precio, 0);
 
-    resumenP.innerText = "Resumen: \n" + totalTurnos + " turnos en total, \n" + totalAtendidos + " atendidos y " + totalPendientes + " pendientes.\nIngresos del dia: $" + ingresosAtendidos + ".\nIngresos estimados: $" + ingresosEstimados + ".";
+    resumenP.innerText = `Resumen: \n${totalTurnos} turnos en total, \n${totalAtendidos} atendidos y ${totalPendientes} pendientes.\nIngresos del dia: $${ingresosAtendidos}.\nIngresos estimados: $${ingresosEstimados}.`;
 }
 
 function mostrarTurnosFiltrados() {
@@ -223,7 +223,7 @@ cargarServicios();
 //muestra turnos pendientes
 function mostrarPendientes() {
     let pendientes = turnos.filter((turno) => !turno.atendida).length;
-    avisoP.innerText = pendientes === 0 ? "No hay turnos pendientes." : "Turnos pendientes: " + pendientes;
+    avisoP.innerText = pendientes === 0 ? `No hay turnos pendientes.` : `Turnos pendientes: ${pendientes}`;
 }
 //aviso a los 5seg los pendientes
 setTimeout(mostrarPendientes, 5000);
@@ -237,43 +237,39 @@ formulario.addEventListener("submit", (evento) => {
     let servicioValue = servicioSelect.value;
     let fecha = fechaInput.value;
     let hora = horaInput.value;
+    let ocupado = turnos.some((turno) => turno.fecha === fecha && turno.hora === hora);
 
     if (nombre === "" || servicioValue === "" || fecha === "" || hora === "") {
         notificar("Por favor, complete todos los campos.", "orange");
-        return;
-    }
-
-    let ocupado = turnos.some((turno) => turno.fecha === fecha && turno.hora === hora);
-    if (ocupado) {
+    } else if (ocupado) {
         notificar("El horario seleccionado ya está ocupado. Por favor, elija otro horario.", "orange");
-        return;
+    } else { 
+        let servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
+        let nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
+        if (vipCheckbox.checked) {
+            turnos.unshift(nuevoTurno);
+            notificar(`Turno VIP agregado para: ${nuevoTurno.nombre}.\n Para servicio de: ${nuevoTurno.servicio}.\n Duracion estimada: ${nuevoTurno.duracion} minutos.\n Precio: $${nuevoTurno.precio}.`, "green");
+        } else {
+            turnos.push(nuevoTurno);
+            notificar(`Turno agregado para: ${nuevoTurno.nombre}.\n Para servicio de: ${nuevoTurno.servicio}.\n Duracion estimada: ${nuevoTurno.duracion} minutos.\n Precio: $${nuevoTurno.precio}.`, "green");
+        }
+    
+        guardarTurnos();
+        buscadorInput.value = "";
+        mensajesP.innerText = "";
+        mostrarTurnosFiltrados();
+
+        nombreInput.value = "";
+        servicioSelect.value = "";
+        fechaInput.value = "";
+        horaInput.value = "";
+        vipCheckbox.checked = false;
     }
-
-    let servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
-
-    let nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
-    if (vipCheckbox.checked) {
-        turnos.unshift(nuevoTurno);
-        notificar("Turno VIP agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".", "green");
-    } else {
-        turnos.push(nuevoTurno);
-        notificar("Turno agregado para: " + nuevoTurno.nombre + ".\n Para servicio de: " + nuevoTurno.servicio + ". \n Duracion estimada: " + nuevoTurno.duracion + " minutos. \n Precio: $" + nuevoTurno.precio + ".", "green");
-    }
-    guardarTurnos();
-    buscadorInput.value = "";
-    mensajesP.innerText = "";
-    mostrarTurnosFiltrados();
-
-    nombreInput.value = "";
-    servicioSelect.value = "";
-    fechaInput.value = "";
-    horaInput.value = "";
-    vipCheckbox.checked = false;
 });
 
 //Evento para buscar turnos por nombre
 buscadorInput.onkeyup = () => {
     let turnosFiltrados = mostrarTurnosFiltrados();
     //ternario
-    mensajesP.innerText = turnosFiltrados.length === 0 ? "No se encontraron turnos para: " + buscadorInput.value : "";
+    mensajesP.innerText = turnosFiltrados.length === 0 ? `No se encontraron turnos para: ${buscadorInput.value}` : "";
 };
