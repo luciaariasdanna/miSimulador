@@ -4,6 +4,7 @@ let atendidosDiv = document.getElementById("atendidos");
 let mensajesP = document.getElementById("mensajes");
 let avisoP = document.getElementById("aviso");
 let buscadorInput = document.getElementById("buscador");
+let vaciarBtn = document.getElementById("vaciar");
 let resumenP = document.getElementById("resumen");
 
 diaInput.value = hoy;
@@ -140,3 +141,28 @@ buscadorInput.onkeyup = () => {
 
 //Evento para cambiar de dia
 diaInput.addEventListener("change", mostrarTurnosFiltrados);
+
+//Evento para vaciar todos los turnos
+vaciarBtn.onclick = () => {
+    if (turnos.length === 0){
+        notificar("No hay turnos para borrar", "orange");
+    } else {
+        Swal.fire({
+            title: "¿Esta seguro que desea eliminar todos los turnos?",
+            text: "Esta accion no se puede deshacer",
+            icon: "warning", 
+            showCancelButton: true,
+            confirmButtonText: "Si, estoy seguro",
+            cancelButtonText: "No, cancelar"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                localStorage.removeItem("turnos");
+                turnos = [];
+                Turno.id = 0;
+                mostrarPendientes();
+                mostrarTurnosFiltrados();
+                notificar("Se eliminaron todos los turnos", "red");
+            }
+        });
+    }
+};

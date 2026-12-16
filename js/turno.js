@@ -27,7 +27,7 @@ class Turno {
 }
 
 //array de turnos
-let turnos = JSON.parse(localStorage.getItem("turnos")) ?? [];
+let turnos = JSON.parse(localStorage.getItem("turnos")) || [];
 
 //realizo un mapeo del array de turnos para que cada turno sea una instancia de la clase Turno
 turnos = turnos.map(turno => {
