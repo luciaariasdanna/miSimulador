@@ -20,7 +20,7 @@ function mostrarTurnos (lista) {
 
         //Eventos de los botones
         eliminarBtn.onclick = () => {
-            swal.fire({
+            Swal.fire({
                 title: "¿Eliminar turno?",
                 text: "Una vez eliminado, no podrás recuperar este turno.",
                 icon: "warning",

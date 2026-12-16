@@ -60,6 +60,12 @@ function notificar(texto, color) {
 //fecha de hoy para el input de fecha
 const hoy = new Date().toLocaleDateString("sv-SE"); // Formato AAAA-MM-DD
 
+//funcion para dar vuelta la fecha (como la usamos en arg)
+function formatearFecha(fecha) {
+    const [anio, mes, dia] = fecha.split("-");
+    return `${dia}/${mes}/${anio}`;
+}
+
 //carga de servicios
 async function cargarServicios(ruta) {
     cargaP.innerText = "Cargando servicios...";
@@ -70,7 +76,7 @@ async function cargarServicios(ruta) {
         }
         const data = await response.json();
         servicios = data;
-        
+
         //lleno el select de servicios con los datos del json
         servicios.forEach((servicio) => {
             let option = document.createElement("option");

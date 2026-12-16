@@ -11,14 +11,41 @@ fechaInput.min = hoy; // establece la fecha mínima como "hoy", no deja agendar 
 
 function mostrarServicios() {
     listaServiciosDiv.innerHTML = "";
-    servicios.forEach(({ text, precio, duracion }) => {
+    servicios.forEach(({ value, text, precio, duracion }) => {
         let servicioDiv = document.createElement("div");
         servicioDiv.innerHTML = `
             <h3>${text}</h3>
             <p>Precio: $${precio}</p>
             <p>Duración: ${duracion} minutos</p>
         `;
+
+        let reservarBtn = document.createElement("button");
+        reservarBtn.innerText = "Reservar";
+        reservarBtn.onclick = () => {
+            servicioSelect.value = value;
+            nombreInput.focus();
+        };
+        servicioDiv.appendChild(reservarBtn);
+
         listaServiciosDiv.appendChild(servicioDiv);
+    });
+}
+
+//cambia la hora a minutos
+function horaAMinutos(hora){
+    const [horas, minutos] = hora.split(":");
+    return Number(horas) * 60 + Number(minutos);
+}
+
+//calcula con minutos la duracion de los turnos para que no se superpongan
+function estaOcupado(fecha, hora, duracion) {
+    const inicioNuevo = horaAMinutos(hora);
+    const finNuevo = inicioNuevo + duracion;
+
+    return turnos.some((turno) => {
+        const inicioTurno = horaAMinutos(turno.hora);
+        const finTurno = inicioTurno + turno.duracion;
+        return turno.fecha === fecha && inicioNuevo < finTurno && finNuevo > inicioTurno;
     });
 }
 
@@ -29,24 +56,33 @@ formulario.addEventListener("submit", (evento) => {
     let servicioValue = servicioSelect.value;
     let fecha = fechaInput.value;
     let hora = horaInput.value;
-    let ocupado = turnos.some((turno) => turno.fecha === fecha && turno.hora === hora);
+    let servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
 
     if (nombre === "" || servicioValue === "" || fecha === "" || hora === "") {
         notificar("Por favor, complete todos los campos.", "orange");
-    } else if (ocupado) {
-        notificar("El horario seleccionado ya está ocupado. Por favor, elija otro horario.", "orange");
-    } else { 
-        let servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
-        let nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
-        
-        turnos.push(nuevoTurno);
-        notificar(`Turno agregado para: ${nuevoTurno.nombre}.\n Para servicio de: ${nuevoTurno.servicio}.\n Duracion estimada: ${nuevoTurno.duracion} minutos.\n Precio: $${nuevoTurno.precio}.`, "green");
+    } else if (estaOcupado(fecha, hora, servicioElegido.duracion)) {
+        notificar("El horario seleccionado se superpone con otro turno. Por favor, elija otro horario.", "orange");
+    } else {
+        Swal.fire({
+            title: "¿Confirmás tu turno?",
+            text: `${servicioElegido.text} el ${formatearFecha(fechaInput.value)} a las ${horaInput.value}. Precio: $${servicioElegido.precio}.`,
+            icon: "question",
+            showCancelButton: true, 
+            confirmButtonText: "confirmar",
+            cancelButtonText: "cancelar", 
+        }).then((result) => {
+            if (result.isConfirmed) {
+                let nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
+                turnos.push(nuevoTurno);
+                guardarTurnos();
 
-        guardarTurnos();
-       
-        nombreInput.value = "";
-        servicioSelect.value = "";
-        fechaInput.value = "";
-        horaInput.value = "";
+                Swal.fire({
+                    title: "Turno Reservado!",
+                    text: `Tu número de turno es ${nuevoTurno.id}. ¡Te esperamos!`,
+                    icon: "success"
+                });
+                formulario.reset();
+            }
+        });
     }
 });
