@@ -24,12 +24,20 @@
         <option value="">Seleccione un servicio</option>
     </select>
 
+    <label for="dia">Día:</label>
+    <input type="date" id="dia">
+
     <input type="text" id="buscador" placeholder="Buscar por nombre...">
 
     <p id="mensajes"></p>
 
-    <div id="turnos"></div>
+    <h2>Pendientes</h2>
+    <div id="pendientes"></div>
+
+    <h2>Atendidos</h2>
+    <div id="atendidos"></div>
     
+    <h2>Resumen del día</h2>
     <p id="resumen"></p>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

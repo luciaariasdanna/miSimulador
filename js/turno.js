@@ -66,6 +66,12 @@ function formatearFecha(fecha) {
     return `${dia}/${mes}/${anio}`;
 }
 
+//cambia la hora a minutos
+function horaAMinutos(hora){
+    const [horas, minutos] = hora.split(":");
+    return Number(horas) * 60 + Number(minutos);
+}
+
 //carga de servicios
 async function cargarServicios(ruta) {
     cargaP.innerText = "Cargando servicios...";

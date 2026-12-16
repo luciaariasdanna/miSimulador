@@ -1,14 +1,19 @@
-let turnosDiv = document.getElementById("turnos");
+let diaInput = document.getElementById("dia");
+let pendientesDiv = document.getElementById("pendientes");
+let atendidosDiv = document.getElementById("atendidos");
 let mensajesP = document.getElementById("mensajes");
 let avisoP = document.getElementById("aviso");
 let buscadorInput = document.getElementById("buscador");
 let resumenP = document.getElementById("resumen");
 
+diaInput.value = hoy;
+
 cargarServicios("../data/servicios.json");
 
 //Muestra los turnos en el DOM
 function mostrarTurnos (lista) {
-    turnosDiv.innerHTML = "";
+    pendientesDiv.innerHTML = "";
+    atendidosDiv.innerHTML = "";
     lista.forEach((turno) => {
         const { id, nombre, servicio, precio, duracion, atendida, fecha, hora } = turno;
         //Creacion de elementos para cada turno
@@ -73,7 +78,7 @@ function mostrarTurnos (lista) {
             <p class="precio">Precio: $${precio}</p>
             <p class="duracion">Duración: ${duracion} minutos</p>
             <p class="atendido">Estado: ${atendida ? "Atendida/o" : "En espera"}</p>
-            <p class="fecha">Fecha: ${fecha ?? "Sin Fecha"} - Hora: ${hora ?? "Sin Hora"}</p>
+            <p class="hora">Hora: ${hora}</p>
         `;
 
         turnoDiv.querySelector(".nombre").innerText = `Nombre: ${nombre}`;
@@ -87,7 +92,8 @@ function mostrarTurnos (lista) {
         cambiarBtn.disabled = atendida; //deshabilito el boton de cambiar si el turno ya fue atendido
 
         //Agrego los elementos al DOM
-        turnosDiv.appendChild(turnoDiv);
+        let contenedor = atendida ? atendidosDiv : pendientesDiv;
+        contenedor.appendChild(turnoDiv);
         turnoDiv.appendChild(eliminarBtn);
         turnoDiv.appendChild(atenderBtn);
         turnoDiv.appendChild(cambiarBtn);
@@ -97,18 +103,19 @@ function mostrarTurnos (lista) {
 
 //Muestra un resumen de los turnos en el DOM
 function mostrarResumen() {
-    let totalTurnos = turnos.length;
-    let totalAtendidos = turnos.filter((turno) => turno.atendida).length;
+    let turnosDelDia = turnos.filter((turno) => turno.fecha === diaInput.value);
+    let totalTurnos = turnosDelDia.length;
+    let totalAtendidos = turnosDelDia.filter((turno) => turno.atendida).length;
     let totalPendientes = totalTurnos - totalAtendidos;
-    let ingresosEstimados = turnos.reduce((total, turno) => total + turno.precio, 0);
-    let ingresosAtendidos = turnos.filter((turno) => turno.atendida && turno.fecha === hoy).reduce((total, turno) => total + turno.precio, 0);
-
-    resumenP.innerText = `Resumen: \n${totalTurnos} turnos en total, \n${totalAtendidos} atendidos y ${totalPendientes} pendientes.\nIngresos del dia: $${ingresosAtendidos}.\nIngresos estimados: $${ingresosEstimados}.`;
+    let ingresosEstimados = turnosDelDia.reduce((total, turno) => total + turno.precio, 0);
+    let ingresosAtendidos = turnosDelDia.filter((turno) => turno.atendida).reduce((total, turno) => total + turno.precio, 0);
+    resumenP.innerText = `Resumen del ${formatearFecha(diaInput.value)}: \n${totalTurnos} turnos en total, \n${totalAtendidos} atendidos y ${totalPendientes} pendientes.\nIngresos del dia: $${ingresosAtendidos}.\nIngresos estimados: $${ingresosEstimados}.`;
 }
 
 function mostrarTurnosFiltrados() {
     let busqueda = buscadorInput.value.toLowerCase();
-    let turnosFiltrados = turnos.filter((turno) => turno.nombre.toLowerCase().includes(busqueda));
+    let turnosFiltrados = turnos.filter((turno) => turno.nombre.toLowerCase().includes(busqueda) && turno.fecha === diaInput.value);
+    turnosFiltrados.sort((a, b) => horaAMinutos(a.hora) - horaAMinutos(b.hora));
     mostrarTurnos(turnosFiltrados);
     return turnosFiltrados;
 }
@@ -122,7 +129,7 @@ function mostrarPendientes() {
 //aviso a los 5seg los pendientes
 setTimeout(mostrarPendientes, 5000);
 
-mostrarTurnos(turnos);
+mostrarTurnosFiltrados();
 
 //Evento para buscar turnos por nombre
 buscadorInput.onkeyup = () => {
@@ -130,3 +137,6 @@ buscadorInput.onkeyup = () => {
     //ternario
     mensajesP.innerText = turnosFiltrados.length === 0 ? `No se encontraron turnos para: ${buscadorInput.value}` : "";
 };
+
+//Evento para cambiar de dia
+diaInput.addEventListener("change", mostrarTurnosFiltrados);

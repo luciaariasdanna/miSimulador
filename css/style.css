@@ -22,21 +22,25 @@ button {
     cursor: pointer;
 }
 
-#turnos , #lista-servicios {
+#pendientes , #atendidos , #lista-servicios {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 16px;
     margin-top: 16px;
 }
 
-#turnos div , #lista-servicios div {
+#pendientes div , #atendidos div , #lista-servicios div {
     background: #d2c2b3;
     padding: 16px;
     border-radius: 8px;
 }
 
-#turnos p , #lista-servicios p {
+#pendientes p , #atendidos p , #lista-servicios p {
     margin: 4px 0;
+}
+
+#atendidos div {
+    opacity: 0.6;
 }
 
 #resumen {

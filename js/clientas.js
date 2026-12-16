@@ -31,12 +31,6 @@ function mostrarServicios() {
     });
 }
 
-//cambia la hora a minutos
-function horaAMinutos(hora){
-    const [horas, minutos] = hora.split(":");
-    return Number(horas) * 60 + Number(minutos);
-}
-
 //calcula con minutos la duracion de los turnos para que no se superpongan
 function estaOcupado(fecha, hora, duracion) {
     const inicioNuevo = horaAMinutos(hora);
