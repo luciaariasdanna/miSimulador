@@ -31,7 +31,7 @@ let turnos = JSON.parse(localStorage.getItem("turnos")) || [];
 
 //realizo un mapeo del array de turnos para que cada turno sea una instancia de la clase Turno
 turnos = turnos.map(turno => {
-    let nuevoTurno = new Turno(turno.nombre, turno.servicio, turno.precio, turno.duracion, turno.fecha, turno.hora);
+    const nuevoTurno = new Turno(turno.nombre, turno.servicio, turno.precio, turno.duracion, turno.fecha, turno.hora);
     nuevoTurno.id = turno.id;
     nuevoTurno.atendida = turno.atendida;
     return nuevoTurno;
@@ -45,8 +45,8 @@ function guardarTurnos () {
     localStorage.setItem("turnos", JSON.stringify(turnos));
 }
 
-let servicioSelect = document.getElementById("servicio");
-let cargaP = document.getElementById("carga");
+const servicioSelect = document.getElementById("servicio");
+const cargaP = document.getElementById("carga");
 
 //notificacion con toastify
 function notificar(texto, color) {
@@ -57,7 +57,7 @@ function notificar(texto, color) {
     }).showToast();
 }
 
-//fecha de hoy para el input de fecha
+//fecha de hoy formato aaaa-mm-dd
 const hoy = new Date().toLocaleDateString("sv-SE"); // Formato AAAA-MM-DD
 
 //funcion para dar vuelta la fecha (como la usamos en arg)
@@ -85,7 +85,7 @@ async function cargarServicios(ruta) {
 
         //lleno el select de servicios con los datos del json
         servicios.forEach((servicio) => {
-            let option = document.createElement("option");
+            const option = document.createElement("option");
             option.value = servicio.value;
             option.text = servicio.text;
             servicioSelect.appendChild(option);

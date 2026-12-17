@@ -1,11 +1,11 @@
-let diaInput = document.getElementById("dia");
-let pendientesDiv = document.getElementById("pendientes");
-let atendidosDiv = document.getElementById("atendidos");
-let mensajesP = document.getElementById("mensajes");
-let avisoP = document.getElementById("aviso");
-let buscadorInput = document.getElementById("buscador");
-let vaciarBtn = document.getElementById("vaciar");
-let resumenP = document.getElementById("resumen");
+const diaInput = document.getElementById("dia");
+const pendientesDiv = document.getElementById("pendientes");
+const atendidosDiv = document.getElementById("atendidos");
+const mensajesP = document.getElementById("mensajes");
+const avisoP = document.getElementById("aviso");
+const buscadorInput = document.getElementById("buscador");
+const vaciarBtn = document.getElementById("vaciar");
+const resumenP = document.getElementById("resumen");
 
 diaInput.value = hoy;
 
@@ -18,11 +18,11 @@ function mostrarTurnos (lista) {
     lista.forEach((turno) => {
         const { id, nombre, servicio, precio, duracion, atendida, fecha, hora } = turno;
         //Creacion de elementos para cada turno
-        let turnoDiv = document.createElement("div");
+        const turnoDiv = document.createElement("div");
         //botones para eliminar, atender y cambiar el turno
-        let eliminarBtn = document.createElement("button");
-        let atenderBtn = document.createElement("button");
-        let cambiarBtn = document.createElement("button");
+        const eliminarBtn = document.createElement("button");
+        const atenderBtn = document.createElement("button");
+        const cambiarBtn = document.createElement("button");
 
         //Eventos de los botones
         eliminarBtn.onclick = () => {
@@ -35,7 +35,7 @@ function mostrarTurnos (lista) {
                 cancelButtonText: "Cancelar"
             }).then((result) => {
                 if (result.isConfirmed) {
-                    let index = turnos.indexOf(turno);
+                    const index = turnos.indexOf(turno);
                     if (index > -1) {
                         turnos.splice(index, 1);
                         guardarTurnos();
@@ -61,7 +61,7 @@ function mostrarTurnos (lista) {
             if (servicioSelect.value === "") {
                 notificar("Por favor, seleccione un nuevo servicio para cambiar el turno.", "orange");
             } else{
-                let servicioCambiado = servicios.find((servicio) => servicio.value === servicioSelect.value);
+                const servicioCambiado = servicios.find((servicio) => servicio.value === servicioSelect.value);
                 turno.cambiarServicio(servicioCambiado);
                 guardarTurnos();
                 mostrarTurnosFiltrados();
@@ -93,7 +93,7 @@ function mostrarTurnos (lista) {
         cambiarBtn.disabled = atendida; //deshabilito el boton de cambiar si el turno ya fue atendido
 
         //Agrego los elementos al DOM
-        let contenedor = atendida ? atendidosDiv : pendientesDiv;
+        const contenedor = atendida ? atendidosDiv : pendientesDiv;
         contenedor.appendChild(turnoDiv);
         turnoDiv.appendChild(eliminarBtn);
         turnoDiv.appendChild(atenderBtn);
@@ -104,18 +104,18 @@ function mostrarTurnos (lista) {
 
 //Muestra un resumen de los turnos en el DOM
 function mostrarResumen() {
-    let turnosDelDia = turnos.filter((turno) => turno.fecha === diaInput.value);
-    let totalTurnos = turnosDelDia.length;
-    let totalAtendidos = turnosDelDia.filter((turno) => turno.atendida).length;
-    let totalPendientes = totalTurnos - totalAtendidos;
-    let ingresosEstimados = turnosDelDia.reduce((total, turno) => total + turno.precio, 0);
-    let ingresosAtendidos = turnosDelDia.filter((turno) => turno.atendida).reduce((total, turno) => total + turno.precio, 0);
+    const turnosDelDia = turnos.filter((turno) => turno.fecha === diaInput.value);
+    const totalTurnos = turnosDelDia.length;
+    const totalAtendidos = turnosDelDia.filter((turno) => turno.atendida).length;
+    const totalPendientes = totalTurnos - totalAtendidos;
+    const ingresosEstimados = turnosDelDia.reduce((total, turno) => total + turno.precio, 0);
+    const ingresosAtendidos = turnosDelDia.filter((turno) => turno.atendida).reduce((total, turno) => total + turno.precio, 0);
     resumenP.innerText = `Resumen del ${formatearFecha(diaInput.value)}: \n${totalTurnos} turnos en total, \n${totalAtendidos} atendidos y ${totalPendientes} pendientes.\nIngresos del dia: $${ingresosAtendidos}.\nIngresos estimados: $${ingresosEstimados}.`;
 }
 
 function mostrarTurnosFiltrados() {
-    let busqueda = buscadorInput.value.toLowerCase();
-    let turnosFiltrados = turnos.filter((turno) => turno.nombre.toLowerCase().includes(busqueda) && turno.fecha === diaInput.value);
+    const busqueda = buscadorInput.value.toLowerCase();
+    const turnosFiltrados = turnos.filter((turno) => turno.nombre.toLowerCase().includes(busqueda) && turno.fecha === diaInput.value);
     turnosFiltrados.sort((a, b) => horaAMinutos(a.hora) - horaAMinutos(b.hora));
     mostrarTurnos(turnosFiltrados);
     return turnosFiltrados;
@@ -123,8 +123,8 @@ function mostrarTurnosFiltrados() {
 
 //muestra turnos pendientes
 function mostrarPendientes() {
-    let pendientes = turnos.filter((turno) => !turno.atendida).length;
-    avisoP.innerText = pendientes === 0 ? `No hay turnos pendientes.` : `Turnos pendientes: ${pendientes}`;
+    const pendientes = turnos.filter((turno) => !turno.atendida && turno.fecha === hoy).length;
+    avisoP.innerText = pendientes === 0 ? `No hay turnos pendientes para hoy.` : `Turnos pendientes de hoy: ${pendientes}`;
 }
 
 //aviso a los 5seg los pendientes
@@ -134,7 +134,7 @@ mostrarTurnosFiltrados();
 
 //Evento para buscar turnos por nombre
 buscadorInput.onkeyup = () => {
-    let turnosFiltrados = mostrarTurnosFiltrados();
+    const turnosFiltrados = mostrarTurnosFiltrados();
     //ternario
     mensajesP.innerText = turnosFiltrados.length === 0 ? `No se encontraron turnos para: ${buscadorInput.value}` : "";
 };

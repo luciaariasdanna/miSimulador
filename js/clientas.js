@@ -1,9 +1,9 @@
 //Seleccion y creacion de elementos del DOM
-let nombreInput = document.getElementById("nombre");
-let formulario = document.getElementById("formulario");
-let fechaInput = document.getElementById("fecha");
-let horaInput = document.getElementById("hora");
-let listaServiciosDiv = document.getElementById("lista-servicios");
+const nombreInput = document.getElementById("nombre");
+const formulario = document.getElementById("formulario");
+const fechaInput = document.getElementById("fecha");
+const horaInput = document.getElementById("hora");
+const listaServiciosDiv = document.getElementById("lista-servicios");
 
 cargarServicios("./data/servicios.json").then(mostrarServicios);
 
@@ -12,14 +12,14 @@ fechaInput.min = hoy; // establece la fecha mínima como "hoy", no deja agendar 
 function mostrarServicios() {
     listaServiciosDiv.innerHTML = "";
     servicios.forEach(({ value, text, precio, duracion }) => {
-        let servicioDiv = document.createElement("div");
+        const servicioDiv = document.createElement("div");
         servicioDiv.innerHTML = `
             <h3>${text}</h3>
             <p>Precio: $${precio}</p>
             <p>Duración: ${duracion} minutos</p>
         `;
 
-        let reservarBtn = document.createElement("button");
+        const reservarBtn = document.createElement("button");
         reservarBtn.innerText = "Reservar";
         reservarBtn.onclick = () => {
             servicioSelect.value = value;
@@ -46,11 +46,11 @@ function estaOcupado(fecha, hora, duracion) {
 //Evento para agregar un turno
 formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
-    let nombre = nombreInput.value.trim();
-    let servicioValue = servicioSelect.value;
-    let fecha = fechaInput.value;
-    let hora = horaInput.value;
-    let servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
+    const nombre = nombreInput.value.trim();
+    const servicioValue = servicioSelect.value;
+    const fecha = fechaInput.value;
+    const hora = horaInput.value;
+    const servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
 
     if (nombre === "" || servicioValue === "" || fecha === "" || hora === "") {
         notificar("Por favor, complete todos los campos.", "orange");
@@ -66,7 +66,7 @@ formulario.addEventListener("submit", (evento) => {
             cancelButtonText: "cancelar", 
         }).then((result) => {
             if (result.isConfirmed) {
-                let nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
+                const nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
                 turnos.push(nuevoTurno);
                 guardarTurnos();
 

@@ -10,25 +10,31 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <img class="logo" src="../assets/img/logo.webp" alt="logo del turnero">
-    <h1>Solo Manicura</h1>
-
-    <a href="../index.html">Inicio</a>
+    <header>
+        <img class="logo" src="../assets/img/logo.webp" alt="logo del turnero">
+    
+        <h1>Solo Manicura</h1>
+    
+        <a href="../index.html">Inicio</a>
+    </header>
 
     <p id="carga"></p>
     
     <p id="aviso"></p>
 
-    <label for="servicio">Servicio nuevo:</label>
-    <select id="servicio">
-        <option value="">Seleccione un servicio</option>
-    </select>
+    <div class="filtros">
+        <label for="dia">Día:</label>
+        <input type="date" id="dia">
 
-    <label for="dia">Día:</label>
-    <input type="date" id="dia">
+        <input type="text" id="buscador" placeholder="Buscar por nombre...">
+    </div>
 
-    <input type="text" id="buscador" placeholder="Buscar por nombre...">
-
+    <div class="cambio-servicio">
+        <label for="servicio">Servicio nuevo:</label>
+        <select id="servicio">
+            <option value="">Seleccione un servicio</option>
+        </select>
+    </div>
     <p id="mensajes"></p>
 
     <h2>Pendientes</h2>

@@ -1,3 +1,19 @@
+header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+header a {
+    background: #5C4033;
+    color: #d2c2b3;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    margin-left: auto;
+}
+
 body {
     font-family: Arial, sans-serif;
     background: #ebe5df;
@@ -8,7 +24,8 @@ body {
 }
 
 .logo {
-    width: 200px;
+    width: 140px;
+    border-radius: 50%;
 }
 
 h1 { color: #8D5B42; }
@@ -24,7 +41,7 @@ button {
 
 #pendientes , #atendidos , #lista-servicios {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-top: 16px;
 }
@@ -37,6 +54,19 @@ button {
 
 #pendientes p , #atendidos p , #lista-servicios p {
     margin: 4px 0;
+}
+
+#pendientes button {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+}
+
+button:hover {
+    background: #382419;
+}
+
+button:disabled {
+    cursor: not-allowed;
 }
 
 #atendidos div {
@@ -57,5 +87,91 @@ button {
 }
 
 #vaciar {
-    background: #382419;
+    background: #a33b3b;
+}
+
+#lista-servicios div {
+    display: flex;
+    flex-direction: column;
+}
+
+#lista-servicios button {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+form {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+    max-width: 450px;
+    background: #8D5B42;
+    padding: 10px;
+    border-radius: 15px;
+    margin-top: 10px;
+}
+
+form button {
+    grid-column: 1 / -1;
+}
+
+input, select {
+    padding: 6px;
+    border: 1px solid #5C4033;
+    border-radius: 10px;
+    font-family: inherit;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background-color: #5C4033;
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.filtros label , form label {
+    color: #d2c2b3;
+}
+
+.cambio-servicio {
+    margin-top: 8px;
+}
+
+/* MEDIA-QUERY */
+/*tablet*/
+@media (max-width: 768px) {
+    #pendientes , #atendidos , #lista-servicios {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+/*celular*/
+@media (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+    header {
+        flex-direction: column;
+        text-align: center;
+    }
+    header a {
+        margin-left: 0;
+    }
+    .logo {
+        width: 100px;
+    }
+    #pendientes , #atendidos , #lista-servicios {
+        grid-template-columns: 1fr;
+    }
+    form {
+        grid-template-columns: 1fr;
+    }
+    .filtros {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
 }
