@@ -59,14 +59,14 @@ function mostrarTurnos (lista) {
 
         cambiarBtn.onclick = () => {
             if (servicioSelect.value === "") {
-                notificar("Por favor, seleccione un nuevo servicio para cambiar el turno.", "orange");
+                notificar("Por favor, elegí un servicio nuevo.", "orange");
             } else{
                 const servicioCambiado = servicios.find((servicio) => servicio.value === servicioSelect.value);
                 turno.cambiarServicio(servicioCambiado);
                 guardarTurnos();
                 mostrarTurnosFiltrados();
 
-                notificar(`Turno cambiado para: ${turno.nombre}.\n Para servicio de: ${turno.servicio}.\n Duracion estimada: ${turno.duracion} minutos.\n Precio: $${turno.precio}.`, "green");
+                notificar(`Turno cambiado para: ${turno.nombre}.\n Para servicio de: ${turno.servicio}.\n Duración estimada: ${turno.duracion} minutos.\n Precio: $${turno.precio}.`, "green");
                 servicioSelect.value = "";  
             }
         };
@@ -78,7 +78,7 @@ function mostrarTurnos (lista) {
             <p class="servicio">Servicio: ${servicio}</p>
             <p class="precio">Precio: $${precio}</p>
             <p class="duracion">Duración: ${duracion} minutos</p>
-            <p class="atendido">Estado: ${atendida ? "Atendida/o" : "En espera"}</p>
+            <p class="atendido">Estado: ${atendida ? "Atendida" : "En espera"}</p>
             <p class="hora">Hora: ${hora}</p>
         `;
 
@@ -87,7 +87,7 @@ function mostrarTurnos (lista) {
         //Texto de los botones
         eliminarBtn.innerText = "Eliminar";
         atenderBtn.innerText = "Atender";
-        cambiarBtn.innerText = "Cambiar Servicio";
+        cambiarBtn.innerText = "Cambiar servicio";
         eliminarBtn.disabled = atendida; //deshabilito el boton de eliminar si el turno ya fue atendido
         atenderBtn.disabled = atendida; //deshabilito el boton de atender si el turno ya fue atendido
         cambiarBtn.disabled = atendida; //deshabilito el boton de cambiar si el turno ya fue atendido
@@ -110,7 +110,7 @@ function mostrarResumen() {
     const totalPendientes = totalTurnos - totalAtendidos;
     const ingresosEstimados = turnosDelDia.reduce((total, turno) => total + turno.precio, 0);
     const ingresosAtendidos = turnosDelDia.filter((turno) => turno.atendida).reduce((total, turno) => total + turno.precio, 0);
-    resumenP.innerText = `Resumen del ${formatearFecha(diaInput.value)}: \n${totalTurnos} turnos en total, \n${totalAtendidos} atendidos y ${totalPendientes} pendientes.\nIngresos del dia: $${ingresosAtendidos}.\nIngresos estimados: $${ingresosEstimados}.`;
+    resumenP.innerText = `Resumen del ${formatearFecha(diaInput.value)}: \n${totalTurnos} ${totalTurnos === 1 ? "turno en total" : "turnos en total"}, \n${totalAtendidos} ${totalAtendidos === 1 ? "atendido" : "atendidos"} y ${totalPendientes} ${totalPendientes === 1 ? "pendiente" : "pendientes"}.\nIngresos del día: $${ingresosAtendidos}.\nIngresos estimados: $${ingresosEstimados}.`;
 }
 
 function mostrarTurnosFiltrados() {
@@ -135,7 +135,6 @@ mostrarTurnosFiltrados();
 //Evento para buscar turnos por nombre
 buscadorInput.onkeyup = () => {
     const turnosFiltrados = mostrarTurnosFiltrados();
-    //ternario
     mensajesP.innerText = turnosFiltrados.length === 0 ? `No se encontraron turnos para: ${buscadorInput.value}` : "";
 };
 
@@ -145,14 +144,14 @@ diaInput.addEventListener("change", mostrarTurnosFiltrados);
 //Evento para vaciar todos los turnos
 vaciarBtn.onclick = () => {
     if (turnos.length === 0){
-        notificar("No hay turnos para borrar", "orange");
+        notificar("No hay turnos para borrar.", "orange");
     } else {
         Swal.fire({
-            title: "¿Esta seguro que desea eliminar todos los turnos?",
-            text: "Esta accion no se puede deshacer",
+            title: "¿Seguro querés eliminar todos los turnos?",
+            text: "Esta acción no se puede deshacer.",
             icon: "warning", 
             showCancelButton: true,
-            confirmButtonText: "Si, estoy seguro",
+            confirmButtonText: "Sí, borrar todo",
             cancelButtonText: "No, cancelar"
         }).then((result) => {
             if (result.isConfirmed) {
@@ -161,7 +160,7 @@ vaciarBtn.onclick = () => {
                 Turno.id = 0;
                 mostrarPendientes();
                 mostrarTurnosFiltrados();
-                notificar("Se eliminaron todos los turnos", "red");
+                notificar("Se eliminaron todos los turnos.", "red");
             }
         });
     }

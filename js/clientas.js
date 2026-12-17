@@ -53,17 +53,17 @@ formulario.addEventListener("submit", (evento) => {
     const servicioElegido = servicios.find((servicio) => servicio.value === servicioValue);
 
     if (nombre === "" || servicioValue === "" || fecha === "" || hora === "") {
-        notificar("Por favor, complete todos los campos.", "orange");
+        notificar("Por favor, completá todos los campos.", "orange");
     } else if (estaOcupado(fecha, hora, servicioElegido.duracion)) {
-        notificar("El horario seleccionado se superpone con otro turno. Por favor, elija otro horario.", "orange");
+        notificar("El horario seleccionado se superpone con otro turno. Por favor, elegí otro horario.", "orange");
     } else {
         Swal.fire({
             title: "¿Confirmás tu turno?",
-            text: `${servicioElegido.text} el ${formatearFecha(fechaInput.value)} a las ${horaInput.value}. Precio: $${servicioElegido.precio}.`,
+            text: `${servicioElegido.text} el ${formatearFecha(fecha)} a las ${hora}. Precio: $${servicioElegido.precio}.`,
             icon: "question",
             showCancelButton: true, 
-            confirmButtonText: "confirmar",
-            cancelButtonText: "cancelar", 
+            confirmButtonText: "Confirmar",
+            cancelButtonText: "Cancelar", 
         }).then((result) => {
             if (result.isConfirmed) {
                 const nuevoTurno = new Turno(nombre, servicioElegido.text, servicioElegido.precio, servicioElegido.duracion, fecha, hora);
@@ -71,7 +71,7 @@ formulario.addEventListener("submit", (evento) => {
                 guardarTurnos();
 
                 Swal.fire({
-                    title: "Turno Reservado!",
+                    title: "¡Turno reservado!",
                     text: `Tu número de turno es ${nuevoTurno.id}. ¡Te esperamos!`,
                     icon: "success"
                 });

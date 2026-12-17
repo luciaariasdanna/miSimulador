@@ -58,7 +58,7 @@ function notificar(texto, color) {
 }
 
 //fecha de hoy formato aaaa-mm-dd
-const hoy = new Date().toLocaleDateString("sv-SE"); // Formato AAAA-MM-DD
+const hoy = new Date().toLocaleDateString("sv-SE"); 
 
 //funcion para dar vuelta la fecha (como la usamos en arg)
 function formatearFecha(fecha) {
